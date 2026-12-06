@@ -24,7 +24,7 @@ test("static server serves the invitation and public assets only", async t => {
   assert.match(html, /class="milestone-event">Baak Nishchaya \/ Baak Daan<\/span>/);
   const photoSources = (await readdir(path.join(root, "photo_gallery"))).filter(name => /\.(jpe?g|png)$/i.test(name));
   const gallery = html.match(/<details class="photo-gallery">[\s\S]*?<\/details>/)?.[0] || "";
-  assert.match(html, /<header class="site-header"[\s\S]*?id="music-mute"[\s\S]*?<\/header>/);
+  assert.match(html, /<\/header>\s*<button class="music-mute" id="music-mute"[\s\S]*?<\/button>/);
   assert.doesNotMatch(html, /RSVP|id="rsvp"|id="questions"|<form\b|mailto:|A few things you might be wondering|Email the family/i);
   assert.doesNotMatch(html, /Our celebrations take place in|Travelling from out of town\? More travel and accommodation information will be shared soon\./);
   assert.doesNotMatch(html, /MAKE YOURSELF AT HOME/);
@@ -38,7 +38,11 @@ test("static server serves the invitation and public assets only", async t => {
   assert.match(html, /class="[^"]*\bgallery-previous\b/);
   assert.match(html, /class="[^"]*\bgallery-next\b/);
   assert.match(html, /class="[^"]*\bgallery-autoplay\b/);
-  assert.equal((await fetch(`${base}/css/styles.css`)).status, 200);
+  const stylesResponse = await fetch(`${base}/css/styles.css`);
+  assert.equal(stylesResponse.status, 200);
+  const styles = await stylesResponse.text();
+  assert.match(styles, /\.music-mute\s*\{[^}]*position:fixed;/);
+  assert.match(styles, /\.music-mute\s*\{[^}]*bottom:calc\(16px \+ env\(safe-area-inset-bottom, 0px\)\);/);
   assert.equal((await fetch(`${base}/js/config.js`)).status, 200);
   for (const asset of galleryAssets) {
     assert.equal((await fetch(`${base}/${asset}`)).status, 200, asset);
