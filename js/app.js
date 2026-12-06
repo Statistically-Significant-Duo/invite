@@ -122,6 +122,9 @@
       });
       if (musicPlayer && musicFrame && !musicFrame.src) {
         const origin = window.location.origin === "null" ? "" : `&origin=${encodeURIComponent(window.location.origin)}`;
+        musicMuted = false;
+        musicIsPlaying = true;
+        setMusicControl("Mute music", false);
         musicFrame.addEventListener("load", () => {
           if (musicMute) {
             musicMute.disabled = false;
