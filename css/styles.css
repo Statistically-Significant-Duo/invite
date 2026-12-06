@@ -2524,8 +2524,20 @@ p {
 
 .hero-shade {
   background:
-    radial-gradient(ellipse 75% 48% at center 40%,rgba(52,12,12,.72) 0%,rgba(52,12,12,.55) 64%,rgba(52,12,12,.28) 100%),
-    linear-gradient(180deg,rgba(49,10,10,.2),rgba(49,10,10,.44) 36%,rgba(49,10,10,.72) 74%,rgba(49,10,10,.88));
+    radial-gradient(ellipse 80% 25% at 50% 70%,rgba(198,146,50,.16),transparent 100%),
+    radial-gradient(ellipse 75% 48% at center 40%,rgba(130,32,28,.68) 0%,rgba(112,25,23,.55) 64%,rgba(87,19,18,.3) 100%),
+    linear-gradient(180deg,rgba(96,17,17,.2),rgba(112,24,20,.44) 36%,rgba(106,25,19,.74) 74%,rgba(66,15,14,.9));
+  }
+
+  .hero-eyebrow {
+    border-color:rgba(230,190,115,.58);
+    background:linear-gradient(115deg,rgba(140,45,45,.76),rgba(111,29,29,.72) 72%,rgba(142,98,36,.48));
+  }
+
+  .countdown-panel {
+    border-color:rgba(230,190,115,.68);
+    background:linear-gradient(115deg,rgba(140,45,45,.9),rgba(111,29,29,.88) 68%,rgba(142,98,36,.62));
+    box-shadow:inset 0 1px 0 rgba(255,239,196,.22),0 8px 26px rgba(40,8,8,.24);
   }
 
   .hero-content {
