@@ -1739,6 +1739,20 @@ p {
   cursor:pointer;
 }
 
+.photo-slide .moment {
+  height:auto;
+  aspect-ratio:auto;
+  background:#fffaf0;
+}
+
+.photo-slide .moment img {
+  display:block;
+  width:100%;
+  height:auto;
+  object-fit:contain;
+  transition:none;
+}
+
 .moment-placeholder {
   border:1px dashed #a97756;
   background:radial-gradient(ellipse at 50% 40%,#fff8e8 0,#f1e2c7 80%);
