@@ -392,11 +392,9 @@
           dot.type = "button";
           dot.className = "gallery-dot";
           dot.addEventListener("click", () => {
-            userPaused = true;
-            updateAutoplayControl();
             activeIndex = pageIndex;
             renderGallery();
-            clearAutoplay();
+            scheduleAutoplay();
           });
           return dot;
         });
@@ -423,12 +421,6 @@
         scheduleAutoplay();
       }, 4500);
     };
-    const pauseForInteraction = () => {
-      userPaused = true;
-      updateAutoplayControl();
-      clearAutoplay();
-    };
-
     updateAutoplayControl();
     renderGallery();
     gallery.addEventListener("toggle", () => {
@@ -453,14 +445,14 @@
       scheduleAutoplay();
     });
     previousButton.addEventListener("click", () => {
-      pauseForInteraction();
       activeIndex = activeIndex === 0 ? slides.length - visibleCount : activeIndex - 1;
       renderGallery();
+      scheduleAutoplay();
     });
     nextButton.addEventListener("click", () => {
-      pauseForInteraction();
       activeIndex = activeIndex >= slides.length - visibleCount ? 0 : activeIndex + 1;
       renderGallery();
+      scheduleAutoplay();
     });
     autoplayButton.addEventListener("click", () => {
       userPaused = !userPaused;
