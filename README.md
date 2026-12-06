@@ -4,15 +4,16 @@ A responsive liquid glass wedding invitation in maroon, warm ivory, and antique 
 
 ## Run the website
 
-With Node.js 20 or newer, open a terminal in `invite`:
+With Node.js 20 or newer, open a terminal in `invite` and install the gallery build dependency once:
 
 ```powershell
-node dev-server.mjs
+npm ci
+npm start
 ```
 
-Visit **http://127.0.0.1:3003**. The server serves the static invitation and public assets only. There are no runtime packages to install and no build step. `npm.cmd start` is equivalent on Windows.
+Visit **http://127.0.0.1:3003**. The local server regenerates the gallery on startup and watches for photo changes. Sharp is used only to build gallery images; the published site remains static. `npm.cmd start` is equivalent on Windows.
 
-Opening `index.html` directly or using a static server also works.
+Opening `index.html` directly or using another static server works with the last generated gallery; use `npm start` for automatic local photo syncing.
 
 ## Publish updates without stale assets
 
@@ -35,9 +36,11 @@ The single stylesheet **`css/styles.css`** groups component rules and responsive
 
 The page uses local responsive WebP artwork. The eight largest image variants total approximately **1.93 MB**, compared with **20.94 MB** for their original files. Browsers choose smaller variants for smaller displays. Originals remain in `assets/` for future editing, but are not requested by the page. The `#moments` gallery is a collapsed-by-default responsive carousel with autoplay and manual controls. It displays the photos in `photo_gallery/` without captions.
 
-### Adding gallery photos
+### Keeping gallery photos in sync
 
-Add JPEG or PNG photos to **`photo_gallery/`**, then run `npm install` once and `npm run gallery`. The builder auto-rotates camera photos, creates responsive WebP files in `assets/gallery/`, and refreshes the gallery slides in `index.html`. Run it again after each new upload, then publish the updated HTML and generated WebP files. Camera RAW files such as `.NEF` are skipped; use the matching JPEG export. The source originals stay in `photo_gallery/`.
+Add or remove JPEG or PNG photos in **`photo_gallery/`**. While `npm start` is running, the local site watches this folder, regenerates responsive WebP files and refreshes the gallery slides automatically; refresh the browser to see the update. If all photos are removed, the gallery shows an empty message. Camera RAW files such as `.NEF` are skipped; use the matching JPEG export.
+
+For the published GitHub Pages site, push changes to `photo_gallery/`. The GitHub Actions workflow rebuilds and deploys the site automatically. In the repository's **Settings → Pages**, set the build and deployment source to **GitHub Actions** once. The existing `npm run gallery` command remains available for a manual build.
 
 [PHOTO_GUIDE.md](PHOTO_GUIDE.md) contains matching artwork prompts and image replacement guidance. [assets/CREDITS.md](assets/CREDITS.md) records current source artwork and archived photo credits. Optional image re-encoding uses `scripts/optimize-images.mjs` with a separately installed Sharp module; no encoder is needed to run the site. Google Fonts require an internet connection, with system font fallbacks.
 

@@ -370,6 +370,23 @@
       autoplayButton.setAttribute("aria-pressed", String(playing));
     };
     const renderGallery = () => {
+      if (slides.length === 0) {
+        userPaused = true;
+        updateAutoplayControl();
+        activeIndex = 0;
+        visibleCount = 0;
+        track.style.transform = "";
+        pagination.replaceChildren();
+        status.textContent = "No photos yet";
+        previousButton.disabled = true;
+        nextButton.disabled = true;
+        autoplayButton.disabled = true;
+        return;
+      }
+
+      previousButton.disabled = false;
+      nextButton.disabled = false;
+      autoplayButton.disabled = false;
       const nextVisibleCount = window.matchMedia("(max-width: 600px)").matches
         ? 1
         : window.matchMedia("(max-width: 900px)").matches ? 2 : 3;

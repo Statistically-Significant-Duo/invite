@@ -1609,6 +1609,15 @@ p {
   border-top:1px solid rgba(var(--gold-rgb),.42);
 }
 
+.gallery-empty {
+  grid-column:1 / -1;
+  padding:35px 12px;
+  color:var(--muted);
+  text-align:center;
+  font-family:var(--serif);
+  font-size:22px;
+}
+
 .gallery-intro {
   max-width:620px;
   margin:0 auto 24px;
