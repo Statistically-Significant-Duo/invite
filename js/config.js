@@ -12,17 +12,10 @@
     calendarEndExclusive: "20270204",
     location: "Dharmanagar, Tripura",
     venue: Object.freeze({ name: "", address: "", mapUrl: "" }),
-    contactEmail: "sonu.psahoo@gmail.com",
     contactPhone: "",
-    rsvpDeadline: "2027-01-10",
     storyMilestoneDate: "2026-05-15",
-    // Empty uses the included server when available, and email on static hosting.
-    // An external endpoint must support the documented wedding-rsvp-v1 protocol.
-    rsvpEndpoint: "",
-    rsvpStatusEndpoint: "",
     instagram: "https://www.instagram.com/statistically_significant_duo?vrfl=MWcwcWhiazB4eWU1MA==",
     youtube: "https://www.youtube.com/@PabismitaStatisticallysign-p5b",
-    draftStorageKey: "pabitra-asmita-website3-rsvp",
     events: Object.freeze([
       Object.freeze({
         id: "blessings", day: "24", date: "2027-01-24", name: "Blessings & beginnings",

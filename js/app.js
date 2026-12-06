@@ -29,7 +29,7 @@
         addClickEffect(event.clientX, event.clientY);
       }
     }, { passive: true });
-    $$(".moment").forEach(card => {
+    $$(".moment[data-lightbox]").forEach(card => {
       card.addEventListener("pointermove", event => {
         const bounds = card.getBoundingClientRect();
         const horizontal = (event.clientX - bounds.left) / bounds.width * 2 - 1;
@@ -201,11 +201,11 @@
   }
   $$('[data-contact]').forEach(link => {
     const phone = String(config.contactPhone || '').replace(/[^+\d]/g, '');
-    const value = link.dataset.contact === 'phone' ? phone : config.contactEmail;
-    link.hidden = !value;
-    if (!value) return;
-    link.href = `${link.dataset.contact === 'phone' ? 'tel:' : 'mailto:'}${value}`;
-    if (link.dataset.contactLabel === 'address') link.textContent = link.dataset.contact === 'phone' ? config.contactPhone : config.contactEmail;
+    link.hidden = !phone;
+    const actions = link.closest('.guest-actions');
+    if (actions) actions.hidden = !phone;
+    if (!phone) return;
+    link.href = `tel:${phone}`;
   });
   $$('[data-venue-map]').forEach(link => {
     const url = config.venue.name && config.venue.address ? safeWebUrl(config.venue.mapUrl) : '';
@@ -338,6 +338,144 @@
     });
   }));
 
+  const gallery = $(".photo-gallery");
+  if (gallery) {
+    const galleryContent = $(".gallery-content", gallery);
+    const track = $(".photo-track", gallery);
+    const slides = $$(".photo-slide", track);
+    const previousButton = $(".gallery-previous", gallery);
+    const nextButton = $(".gallery-next", gallery);
+    const autoplayButton = $(".gallery-autoplay", gallery);
+    const pagination = $(".gallery-pagination", gallery);
+    const status = $(".gallery-status", gallery);
+    const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let activeIndex = 0;
+    let visibleCount = 0;
+    let userPaused = motionPreference.matches;
+    let pointerPaused = false;
+    let focusPaused = false;
+    let autoplayTimer;
+
+    const clearAutoplay = () => {
+      window.clearTimeout(autoplayTimer);
+      autoplayTimer = undefined;
+    };
+    const updateAutoplayControl = () => {
+      const playing = !userPaused;
+      autoplayButton.textContent = playing ? "Pause slideshow" : "Play slideshow";
+      autoplayButton.setAttribute("aria-label", playing ? "Pause slideshow" : "Play slideshow");
+      autoplayButton.setAttribute("aria-pressed", String(playing));
+    };
+    const renderGallery = () => {
+      const nextVisibleCount = window.matchMedia("(max-width: 600px)").matches
+        ? 1
+        : window.matchMedia("(max-width: 900px)").matches ? 2 : 3;
+      visibleCount = Math.min(nextVisibleCount, slides.length);
+      activeIndex = Math.min(activeIndex, slides.length - visibleCount);
+      const gap = Number.parseFloat(window.getComputedStyle(track).columnGap) || 0;
+      const slideWidth = slides[0].getBoundingClientRect().width;
+      track.style.transform = `translateX(-${activeIndex * (slideWidth + gap)}px)`;
+
+      slides.forEach((slide, slideIndex) => {
+        const hidden = slideIndex < activeIndex || slideIndex >= activeIndex + visibleCount;
+        slide.setAttribute("aria-hidden", String(hidden));
+        slide.inert = hidden;
+      });
+
+      const pageCount = slides.length - visibleCount + 1;
+      if (pagination.children.length !== pageCount) {
+        const dots = Array.from({ length: pageCount }, (_, pageIndex) => {
+          const dot = document.createElement("button");
+          dot.type = "button";
+          dot.className = "gallery-dot";
+          dot.addEventListener("click", () => {
+            userPaused = true;
+            updateAutoplayControl();
+            activeIndex = pageIndex;
+            renderGallery();
+            clearAutoplay();
+          });
+          return dot;
+        });
+        pagination.replaceChildren(...dots);
+      }
+      $$(".gallery-dot", pagination).forEach((dot, pageIndex) => {
+        dot.setAttribute("aria-label", `Show photos ${pageIndex + 1} to ${Math.min(pageIndex + visibleCount, slides.length)}`);
+        dot.setAttribute("aria-current", String(pageIndex === activeIndex));
+      });
+      status.textContent = `Photos ${activeIndex + 1}-${Math.min(activeIndex + visibleCount, slides.length)} of ${slides.length}`;
+    };
+    const canAutoplay = () => gallery.open
+      && !userPaused
+      && !pointerPaused
+      && !focusPaused
+      && document.visibilityState === "visible"
+      && slides.length > visibleCount;
+    const scheduleAutoplay = () => {
+      clearAutoplay();
+      if (!canAutoplay()) return;
+      autoplayTimer = window.setTimeout(() => {
+        activeIndex = activeIndex >= slides.length - visibleCount ? 0 : activeIndex + 1;
+        renderGallery();
+        scheduleAutoplay();
+      }, 4500);
+    };
+    const pauseForInteraction = () => {
+      userPaused = true;
+      updateAutoplayControl();
+      clearAutoplay();
+    };
+
+    updateAutoplayControl();
+    renderGallery();
+    gallery.addEventListener("toggle", () => {
+      renderGallery();
+      scheduleAutoplay();
+    });
+    galleryContent.addEventListener("pointerenter", () => {
+      pointerPaused = true;
+      clearAutoplay();
+    });
+    galleryContent.addEventListener("pointerleave", () => {
+      pointerPaused = false;
+      scheduleAutoplay();
+    });
+    galleryContent.addEventListener("focusin", () => {
+      focusPaused = true;
+      clearAutoplay();
+    });
+    galleryContent.addEventListener("focusout", event => {
+      if (galleryContent.contains(event.relatedTarget)) return;
+      focusPaused = false;
+      scheduleAutoplay();
+    });
+    previousButton.addEventListener("click", () => {
+      pauseForInteraction();
+      activeIndex = activeIndex === 0 ? slides.length - visibleCount : activeIndex - 1;
+      renderGallery();
+    });
+    nextButton.addEventListener("click", () => {
+      pauseForInteraction();
+      activeIndex = activeIndex >= slides.length - visibleCount ? 0 : activeIndex + 1;
+      renderGallery();
+    });
+    autoplayButton.addEventListener("click", () => {
+      userPaused = !userPaused;
+      updateAutoplayControl();
+      scheduleAutoplay();
+    });
+    window.addEventListener("resize", () => {
+      renderGallery();
+      scheduleAutoplay();
+    });
+    document.addEventListener("visibilitychange", scheduleAutoplay);
+    motionPreference.addEventListener("change", event => {
+      if (event.matches) userPaused = true;
+      updateAutoplayControl();
+      scheduleAutoplay();
+    });
+  }
+
   const lightbox = $("#lightbox");
   let lightboxTrigger;
   $$("[data-lightbox]").forEach(button => button.addEventListener("click", () => {
@@ -359,202 +497,4 @@
     if (lightboxTrigger) lightboxTrigger.focus();
   });
 
-  const form = $("#rsvp-form");
-  const feedback = $("#form-feedback");
-  const submitButton = $('.submit-rsvp', form);
-  const submitLabel = $('#submit-label');
-  const formNote = $('#form-note') || $('.form-note', form);
-  const deliveryStatus = $('#rsvp-status');
-  let deliveryAvailable = false, pending = false;
-  let submissionId = '', submissionFingerprint = '', confirmedFingerprint = '', confirmedReceipt = '';
-  const generateId = () => typeof crypto.randomUUID === 'function' ? crypto.randomUUID() : `reply-${Date.now()}-${Array.from(crypto.getRandomValues(new Uint32Array(4))).map(value => value.toString(16)).join('')}`;
-  const replyFingerprint = reply => JSON.stringify(reply);
-  function setLabel(label) { if (submitLabel) submitLabel.textContent = label; }
-  function message(content, state = 'info') {
-    feedback.textContent = content;
-    feedback.dataset.state = state;
-    feedback.hidden = false;
-  }
-  function updateDeliveryCopy() {
-    if (deliveryStatus) deliveryStatus.textContent = deliveryAvailable ? 'Send your reply here. We’ll confirm once it’s received.' : 'Email replies are available. Send your prepared email to confirm.';
-    if (formNote) formNote.textContent = deliveryAvailable ? 'A confirmation reference will appear after you send your reply.' : 'Prepare your reply to get an email link, then send it from your email app.';
-    setLabel(deliveryAvailable ? 'Send our RSVP' : 'Prepare email reply');
-  }
-  async function fetchJson(url, options = {}, timeout = 6000) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), timeout);
-    try {
-      const response = await fetch(url, { ...options, signal: controller.signal, cache: 'no-store' });
-      const body = await response.json().catch(() => null);
-      return { response, body };
-    } finally { clearTimeout(timer); }
-  }
-  let rsvpEndpoint = '';
-  async function checkDelivery() {
-    if (!/^https?:$/.test(window.location.protocol)) { updateDeliveryCopy(); return; }
-    try {
-      const endpoint = new URL(config.rsvpEndpoint || './api/rsvp', window.location.href);
-      if (!/^https?:$/.test(endpoint.protocol)) throw new Error('Unsupported reply endpoint.');
-      const statusUrl = config.rsvpStatusEndpoint
-        ? new URL(config.rsvpStatusEndpoint, window.location.href)
-        : new URL(`${endpoint.pathname.replace(/\/$/, '')}/status`, endpoint.origin);
-      const { response, body } = await fetchJson(statusUrl.href, {}, 4000);
-      deliveryAvailable = response.ok && body?.available === true && body?.protocol === 'wedding-rsvp-v1';
-      if (deliveryAvailable) rsvpEndpoint = endpoint.href;
-    } catch { deliveryAvailable = false; }
-    updateDeliveryCopy();
-  }
-  const deliveryReady = checkDelivery();
-  function attendanceChanged() {
-    const accepted = form.elements.attendance.value === "yes";
-    $("#guest-fields").hidden = !accepted;
-    $$("input, select", $("#guest-fields")).forEach(input => { input.disabled = !accepted; });
-  }
-  function ceremonyId(value) {
-    const event = config.events.find(item => item.id === value || item.day === value || item.shortName === String(value).split(' · ')[0]);
-    return event ? event.id : String(value);
-  }
-  function readReply() {
-    const values = new FormData(form);
-    return {
-      name: String(values.get("name") || "").trim(),
-      email: String(values.get("email") || "").trim(),
-      attendance: String(values.get("attendance") || "yes"),
-      guests: String(values.get("guests") || "0"),
-      diet: String(values.get("diet") || ""),
-      ceremonies: values.getAll("ceremonies").map(ceremonyId),
-      note: String(values.get("note") || "").trim()
-    };
-  }
-  function saveDraft() {
-    const reply = readReply();
-    const fingerprint = replyFingerprint(reply);
-    if (fingerprint !== submissionFingerprint) { submissionId = generateId(); submissionFingerprint = fingerprint; }
-    try { localStorage.setItem(config.draftStorageKey, JSON.stringify({ ...reply, submissionId, submissionFingerprint })); } catch { /* Replies work when storage is unavailable. */ }
-  }
-  try {
-    const draft = JSON.parse(localStorage.getItem(config.draftStorageKey) || "null");
-    if (draft && typeof draft === "object") {
-      ["name", "email", "note"].forEach(key => {
-        if (typeof draft[key] === "string") form.elements[key].value = draft[key];
-      });
-      if (["yes", "no"].includes(draft.attendance)) form.elements.attendance.value = draft.attendance;
-      if (["1", "2", "3", "4", "5", "6"].includes(draft.guests)) form.elements.guests.value = draft.guests;
-      if (["Vegetarian", "Non-vegetarian", "Vegan", "No preference"].includes(draft.diet)) form.elements.diet.value = draft.diet;
-      if (Array.isArray(draft.ceremonies)) {
-        const selected = new Set(draft.ceremonies.map(ceremonyId));
-        $$("[name='ceremonies']", form).forEach(input => { input.checked = selected.has(ceremonyId(input.value)); });
-      }
-      if (typeof draft.submissionId === 'string' && /^[A-Za-z0-9_-]{20,100}$/.test(draft.submissionId)) submissionId = draft.submissionId;
-      if (typeof draft.submissionFingerprint === 'string') submissionFingerprint = draft.submissionFingerprint;
-    }
-  } catch { /* Corrupt or blocked drafts should never stop the invitation. */ }
-  attendanceChanged();
-  function replyText(reply) {
-    const attending = reply.attendance === "yes";
-    const ceremonies = reply.ceremonies.map(id => {
-      const event = config.events.find(item => item.id === id);
-      return event ? `${event.shortName} · ${utils.eventText(event, config).dateLong}` : id;
-    });
-    const lines = [
-      `Dear ${config.couple},`, "",
-      attending ? "We joyfully accept your invitation!" : "We’re sending our love and will be celebrating with you in spirit.", "",
-      `Name: ${reply.name}`, `Email: ${reply.email}`,
-      ...(attending ? [`Number of guests: ${reply.guests}`, `Celebrations: ${ceremonies.join(", ")}`, `Dietary preference: ${reply.diet}`] : []),
-      ...(reply.note ? ["", `A little note: ${reply.note}`] : []),
-      "", "With love,", reply.name
-    ];
-    return lines.join("\n");
-  }
-  function addEmailFallback(reply, prefix, state = 'info') {
-    const attending = reply.attendance === 'yes';
-    const body = replyText(reply);
-    const subject = `Wedding RSVP · ${reply.name} · ${attending ? "Joyfully accept" : "Sending our love"}`;
-    const href = `mailto:${encodeURIComponent(config.contactEmail)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    feedback.replaceChildren();
-    feedback.append(document.createTextNode(prefix + ' '));
-    const emailLink = document.createElement("a");
-    emailLink.href = href;
-    emailLink.textContent = "Open email reply";
-    feedback.append(emailLink, document.createTextNode(" or "));
-    const downloadLink = document.createElement("a");
-    downloadLink.href = "#rsvp";
-    downloadLink.textContent = "download your reply";
-    downloadLink.addEventListener("click", downloadEvent => { downloadEvent.preventDefault(); downloadFile(body, "Our-wedding-RSVP.txt", "text/plain;charset=utf-8"); });
-    feedback.append(downloadLink, document.createTextNode(` and email it to ${config.contactEmail}. Please send the email to reach the family.`));
-    feedback.dataset.state = state;
-    feedback.hidden = false;
-  }
-  function replyEdited() {
-    if (pending) return;
-    attendanceChanged();
-    feedback.hidden = true;
-    if (confirmedFingerprint) {
-      if (replyFingerprint(readReply()) !== confirmedFingerprint) updateDeliveryCopy();
-      else if (deliveryStatus) deliveryStatus.textContent = 'Reply received. No further email is needed.';
-    }
-    saveDraft();
-  }
-  form.addEventListener('change', replyEdited);
-  form.addEventListener('input', replyEdited);
-  form.addEventListener('submit', async event => {
-    event.preventDefault();
-    if (pending) return;
-    const reply = readReply();
-    if (!reply.name) {
-      form.elements.name.setCustomValidity('Please tell us your name.');
-      form.elements.name.reportValidity(); return;
-    }
-    form.elements.name.setCustomValidity('');
-    if (reply.attendance === 'yes' && reply.ceremonies.length === 0) {
-      message('Please choose at least one celebration you’ll join.', 'error');
-      $("[name='ceremonies']", form).focus(); return;
-    }
-    if (confirmedFingerprint === replyFingerprint(reply)) {
-      message(`Your reply has already been received. Your reference is ${confirmedReceipt}.`, 'success'); return;
-    }
-    saveDraft();
-    pending = true;
-    submitButton.disabled = true;
-    form.setAttribute('aria-busy', 'true');
-    setLabel('Preparing your reply…');
-    // Freeze the submitted details so edits cannot be lost during a save.
-    const disabledStates = $$('input, select, textarea', form).map(control => [control, control.disabled]);
-    disabledStates.forEach(([control]) => { control.disabled = true; });
-    try {
-      await deliveryReady;
-      if (!deliveryAvailable) {
-        addEmailFallback(reply, 'Your reply has not been submitted.');
-        return;
-      }
-      setLabel('Saving your RSVP…');
-      const { response, body } = await fetchJson(rsvpEndpoint, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...reply, submissionId })
-      }, 12000);
-      if (!response.ok || body?.ok !== true || body.protocol !== 'wedding-rsvp-v1' || typeof body.receiptId !== 'string') {
-        if (response.status === 409) { submissionId = generateId(); submissionFingerprint = ''; }
-        const error = new Error(body?.error || 'We could not confirm that your reply was saved.');
-        error.confirmedNotSaved = response.status >= 400 && response.status < 500;
-        throw error;
-      }
-      confirmedFingerprint = replyFingerprint(reply);
-      confirmedReceipt = body.receiptId;
-      try { localStorage.removeItem(config.draftStorageKey); } catch { /* A receipt confirms the server save even if storage is blocked. */ }
-      message(`Thank you, ${reply.name}! Your reply has been received and saved. Your reference is ${body.receiptId}. Keep this reference if you need to contact us.`, 'success');
-      if (deliveryStatus) deliveryStatus.textContent = 'Reply received. No further email is needed.';
-    } catch (error) {
-      const prefix = error.confirmedNotSaved
-        ? `${error.message} Your reply has not been saved. Correct the details and try again, or use email.`
-        : 'We could not confirm whether your reply was saved. Your details are kept here; retrying the same reply is safe, or contact the family by email.';
-      addEmailFallback(reply, prefix, 'error');
-    } finally {
-      disabledStates.forEach(([control, disabled]) => { control.disabled = disabled; });
-      pending = false;
-      submitButton.disabled = false;
-      form.removeAttribute('aria-busy');
-      setLabel(deliveryAvailable ? 'Send our RSVP' : 'Prepare email reply');
-    }
-  });
-  form.elements.name.addEventListener("input", () => form.elements.name.setCustomValidity(""));
 })();

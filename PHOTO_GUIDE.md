@@ -11,9 +11,10 @@ For **Pabitra & Asmita**. The invitation uses a consistent Pattachitra-inspired 
 | Couple | `couple-480.webp`, `couple-800.webp` | `couple-illustration.png` |
 | Bride | `bride-320.webp`, `bride-640.webp` | `bride-illustration.png` |
 | Groom | `groom-320.webp`, `groom-640.webp` | `groom-illustration.png` |
-| Blessings card and gallery | `blessings-640.webp`, `blessings-1000.webp` | `Traditional Pattachitra Wedding Ring Ceremony.png` |
-| Haldi card and gallery | `haldi-640.webp`, `haldi-1000.webp` | `Pattachitra Haldi Ceremony Celebration-2.png` |
-| Wedding card and gallery | `wedding-640.webp`, `wedding-1200.webp` | `Odia Pattachitra Wedding Ceremony.png` |
+| Blessings card | `blessings-640.webp`, `blessings-1000.webp` | `Traditional Pattachitra Wedding Ring Ceremony.png` |
+| Haldi card | `haldi-640.webp`, `haldi-1000.webp` | `Pattachitra Haldi Ceremony Celebration-2.png` |
+| Wedding card | `wedding-640.webp`, `wedding-1200.webp` | `Odia Pattachitra Wedding Ceremony.png` |
+| Photo gallery | Generated responsive files in `assets/gallery/` | Originals in `photo_gallery/` |
 
 The hero source is 1376 × 768. Its responsive versions retain that native resolution rather than enlarging it. Ceremony illustrations are landscape, while the portraits are vertical. No new images need to be generated to use this website.
 
@@ -47,7 +48,7 @@ The hero source is 1376 × 768. Its responsive versions retain that native resol
 
 1. Keep your original PNG/JPEG artwork. Generate smaller WebP versions at the widths in the table, using approximately 80–85% quality, and compare painted lines and faces at normal viewing size.
 2. Replace every responsive variant used by the image's `srcset`, not just its `src`. Update `width` and `height` in `index.html` if the image proportions change.
-3. For gallery changes, update the enclosing button's `data-lightbox`, `data-caption`, and accessible label as well as the image's `src`, `srcset`, `sizes`, and `alt` description.
+3. For gallery photos, add JPEG/PNG originals to `photo_gallery/` and run `npm run gallery`. This regenerates responsive WebP files and the slide list. Camera RAW files such as `.NEF` are not displayed; use their JPEG exports.
 4. Check the hero on a narrow phone and a wide screen. Keep faces clear of text and preserve the top of each portrait's head. Use `object-position` to fine-tune the crop.
 5. For authentic memories, use your actual photographs once available. Request one wide couple/venue shot with quiet space for text, vertical portraits, and close-ups of hands, textiles, flowers, and brass details. Choose a consistent warm-neutral edit and keep captions accurate.
 

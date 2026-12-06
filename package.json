@@ -2,12 +2,17 @@
   "name": "pabitra-asmita-wedding",
   "version": "1.0.0",
   "private": true,
-  "description": "A Pattachitra wedding invitation with a liquid glass design and RSVP collection.",
-  "engines": { "node": ">=20" },
+  "description": "A Pattachitra wedding invitation with a liquid glass design.",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "start": "node dev-server.mjs",
     "dev": "node dev-server.mjs",
-    "test": "node --test tests/rsvp.test.mjs",
-    "export-rsvps": "node scripts/export-rsvps.mjs"
+    "test": "node --test",
+    "gallery": "node scripts/build-photo-gallery.mjs"
+  },
+  "devDependencies": {
+    "sharp": "^0.35.6"
   }
 }

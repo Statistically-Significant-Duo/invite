@@ -33,7 +33,6 @@
       location: config.location, locationUpper: config.location.toUpperCase(),
       venueName: venue.name || config.location,
       venueDescription: venue.address || "Our exact venue and directions are coming soon.",
-      rsvpDeadlineLong: formatDate(config.rsvpDeadline, config, dateOptions),
       footerDate: formatDate(config.weddingDate, config, { day: "2-digit", month: "2-digit", year: "numeric" }).replace(/\//g, "."),
       storyMilestoneDate: formatDate(config.storyMilestoneDate, config, dateOptions).toUpperCase()
     };
