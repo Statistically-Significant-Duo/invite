@@ -42,6 +42,7 @@ test("static server serves the invitation and public assets only", async t => {
   assert.equal(stylesResponse.status, 200);
   const styles = await stylesResponse.text();
   assert.match(styles, /\.music-mute\s*\{[^}]*position:fixed;/);
+  assert.match(styles, /\.music-mute\s*\{[^}]*right:calc\(16px \+ env\(safe-area-inset-right, 0px\)\);/);
   assert.match(styles, /\.music-mute\s*\{[^}]*bottom:calc\(16px \+ env\(safe-area-inset-bottom, 0px\)\);/);
   assert.equal((await fetch(`${base}/js/config.js`)).status, 200);
   for (const asset of galleryAssets) {
