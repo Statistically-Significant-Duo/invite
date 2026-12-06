@@ -1609,15 +1609,6 @@ p {
   border-top:1px solid rgba(var(--gold-rgb),.42);
 }
 
-.gallery-empty {
-  grid-column:1 / -1;
-  padding:35px 12px;
-  color:var(--muted);
-  text-align:center;
-  font-family:var(--serif);
-  font-size:22px;
-}
-
 .gallery-intro {
   max-width:620px;
   margin:0 auto 24px;
@@ -1737,20 +1728,6 @@ p {
 
 .moment[data-lightbox] {
   cursor:pointer;
-}
-
-.photo-slide .moment {
-  height:auto;
-  aspect-ratio:auto;
-  background:#fffaf0;
-}
-
-.photo-slide .moment img {
-  display:block;
-  width:100%;
-  height:auto;
-  object-fit:contain;
-  transition:none;
 }
 
 .moment-placeholder {
