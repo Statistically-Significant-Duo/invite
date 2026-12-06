@@ -37,7 +37,7 @@ The page uses local responsive WebP artwork. The eight largest image variants to
 
 ### Adding gallery photos
 
-Add JPEG or PNG photos to **`photo_gallery/`**, then run `npm install` once and `npm run gallery`. The builder auto-rotates camera photos, creates responsive WebP files in `assets/gallery/`, and refreshes the gallery slides in `index.html`. Run it again after each new upload, then publish the updated HTML and generated WebP files. Camera RAW files such as `.NEF` are skipped; use the matching JPEG export. The source originals stay in `photo_gallery/`.
+Add JPEG or PNG photos to **`photo_gallery/`**, then run `npm install` once. Before committing or pushing gallery changes, run `npm run update-gallery`; it regenerates responsive WebP files in `assets/gallery/`, refreshes the slides in `index.html`, and runs the test suite. Review and push the updated HTML and generated images yourself. Camera RAW files such as `.NEF` are skipped; use the matching JPEG export. The source originals stay in `photo_gallery/`.
 
 [PHOTO_GUIDE.md](PHOTO_GUIDE.md) contains matching artwork prompts and image replacement guidance. [assets/CREDITS.md](assets/CREDITS.md) records current source artwork and archived photo credits. Optional image re-encoding uses `scripts/optimize-images.mjs` with a separately installed Sharp module; no encoder is needed to run the site. Google Fonts require an internet connection, with system font fallbacks.
 

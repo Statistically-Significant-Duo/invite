@@ -1770,12 +1770,13 @@ p {
 .moment img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  transition: transform .6s ease;
+  object-fit: contain;
+  background:var(--primary-soft);
+  transition:filter .25s ease;
 }
 
 .moment:hover img {
-  transform: scale(1.045);
+  filter:brightness(.97);
 }
 
 .moment-shade {

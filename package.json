@@ -10,7 +10,8 @@
     "start": "node dev-server.mjs",
     "dev": "node dev-server.mjs",
     "test": "node --test",
-    "gallery": "node scripts/build-photo-gallery.mjs"
+    "gallery": "node scripts/build-photo-gallery.mjs",
+    "update-gallery": "npm run gallery && npm test"
   },
   "devDependencies": {
     "sharp": "^0.35.6"
