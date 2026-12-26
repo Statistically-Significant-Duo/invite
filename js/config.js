@@ -36,9 +36,9 @@
         time: "weddingDate", venue: ""
       }),
       Object.freeze({
-        id: "reception", day: "03", date: "2027-02-03", name: "A warm reception",
-        shortName: "Reception", tradition: "RECEPTION · CELEBRATION",
-        description: "Join us as we celebrate our wedding with family and friends.",
+        id: "reception", day: "03", date: "2027-02-03", name: "An evening to remember",
+        shortName: "Reception", tradition: "A WARM RECEPTION",
+        description: "An evening of love, music, and celebration. Join us in Jharsuguda as we begin our forever together with our families and friends.",
         time: "7:30 PM onwards", venue: "Jharsuguda, Odisha"
       })
     ])

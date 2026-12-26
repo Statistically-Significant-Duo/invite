@@ -66,24 +66,37 @@
   function utcStamp(value) { return new Date(value).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z"); }
   function makeCalendar(config, kind = "ceremony", now = new Date()) {
     const allDays = kind === "celebrations";
+    const reception = kind === "reception";
+    const receptionEvent = reception ? config.events.find(event => event.id === "reception") : null;
     const description = allDays
       ? config.events.map(event => {
         const details = eventText(event, config);
         return `${details.dateLong} — ${event.shortName} · ${details.venue}${event.time ? ` · ${details.timeWithZone}` : " · timing to be shared"}`;
       }).join("\n")
+      : reception && receptionEvent
+        ? `Grand reception at 7:30 PM IST onwards. Celebrate Pabitra and Asmita with music, family, and friends.`
       : `Wedding ceremony at ${formatTime(config.weddingDate, config)} ${config.timeZoneLabel}.`;
     const venue = allDays
       ? [...new Set(config.events.map(event => eventText(event, config).venue))].join("; ")
+      : reception && receptionEvent
+        ? receptionEvent.venue
       : [config.venue?.name, config.venue?.address, config.location].filter(Boolean).join(", ");
+    const receptionDate = receptionEvent ? new Date(`${receptionEvent.date}T19:30:00+05:30`) : null;
+    const calendarId = allDays ? "celebrations" : reception ? "reception" : "ceremony";
+    const calendarStart = receptionDate ? utcStamp(receptionDate) : config.weddingDate ? utcStamp(config.weddingDate) : null;
+    const calendarSummary = allDays ? "Wedding celebrations" : reception ? "Wedding reception" : "Wedding ceremony";
+    const calendarDescription = reception ? "Reception begins at 7:30 PM IST" : allDays ? "Wedding celebrations" : "Wedding ceremony begins in one hour";
     const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Wedding Invitation//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "BEGIN:VEVENT",
-      `UID:pabitra-asmita-${allDays ? "celebrations" : "ceremony"}-${config.calendarStart}@wedding.local`,
+      `UID:pabitra-asmita-${calendarId}-${reception ? receptionEvent.date.replace(/-/g, "") : config.calendarStart}@wedding.local`,
       `DTSTAMP:${utcStamp(now)}`,
-      ...(allDays ? [`DTSTART;VALUE=DATE:${config.calendarStart}`, `DTEND;VALUE=DATE:${config.calendarEndExclusive}`] : [`DTSTART:${utcStamp(config.weddingDate)}`]),
-      `SUMMARY:${icsEscape(`${config.couple} — ${allDays ? "Wedding celebrations" : "Wedding ceremony"}`)}`,
+      ...(allDays
+        ? [`DTSTART;VALUE=DATE:${config.calendarStart}`, `DTEND;VALUE=DATE:${config.calendarEndExclusive}`]
+        : [`DTSTART:${calendarStart}`]),
+      `SUMMARY:${icsEscape(`${config.couple} — ${calendarSummary}`)}`,
       `LOCATION:${icsEscape(venue)}`,
       `DESCRIPTION:${icsEscape(`${description}\n${config.venue?.address ? "" : "Exact venue and directions to follow."}`.trim())}`,
       "STATUS:CONFIRMED", `TRANSP:${allDays ? "TRANSPARENT" : "OPAQUE"}`,
-      ...(!allDays ? ["BEGIN:VALARM", "TRIGGER:-PT1H", "ACTION:DISPLAY", "DESCRIPTION:Wedding ceremony begins in one hour", "END:VALARM"] : []),
+      ...(!allDays ? ["BEGIN:VALARM", "TRIGGER:-PT1H", "ACTION:DISPLAY", `DESCRIPTION:${icsEscape(calendarDescription)}`, "END:VALARM"] : []),
       "END:VEVENT", "END:VCALENDAR"];
     return lines.map(foldLine).join("\r\n") + "\r\n";
   }

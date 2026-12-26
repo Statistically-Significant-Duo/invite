@@ -31,7 +31,7 @@ The single stylesheet **`css/styles.css`** groups component rules and responsive
 
 ## Calendar and images
 
-**Save our wedding date** downloads the timed ceremony, with a reminder one hour beforehand. **Save all three celebration days** downloads January 24–26 as an all-day block. Times convert correctly from India Standard Time; no ceremony duration has been assumed.
+**Save our wedding date** downloads the timed ceremony, with a reminder one hour beforehand. **Save all celebration days** downloads January 24 through February 3 as an all-day block. The reception card also downloads its own timed 3 February 2027 event. Times convert correctly from India Standard Time; no ceremony duration has been assumed.
 
 The page uses local responsive WebP artwork. The eight largest image variants total approximately **1.93 MB**, compared with **20.94 MB** for their original files. Browsers choose smaller variants for smaller displays. Originals remain in `assets/` for future editing, but are not requested by the page. The `#moments` gallery is a collapsed-by-default responsive carousel with autoplay and manual controls. It displays the photos in `photo_gallery/` without captions.
 

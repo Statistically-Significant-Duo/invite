@@ -1374,6 +1374,37 @@ p {
   color: #fff1c8;
 }
 
+.event-reception {
+  border-width:2px;
+  border-color:rgba(var(--gold-rgb),.82);
+  background:linear-gradient(140deg, #fffaf0, #f3dfb6);
+  box-shadow:0 16px 42px rgba(74,23,23,.14), inset 0 0 0 1px rgba(255,255,255,.78), 0 4px 0 rgba(var(--gold-rgb),.18);
+}
+
+.event-reception.event-featured {
+  box-shadow:0 16px 42px rgba(74,23,23,.14), inset 0 0 0 1px rgba(255,221,154,.52);
+}
+
+.event-reception .event-reception-top {
+  box-shadow:inset 0 0 0 1px rgba(255,248,232,.7);
+}
+
+.event-reception .event-card-image {
+  object-position:center 48%;
+  border-width:4px;
+  border-color:rgba(198,146,50,.96);
+}
+
+.event-reception .event-badge {
+  right:18px;
+  top:18px;
+  background:rgba(111,29,29,.92);
+  border:1px solid rgba(255,235,181,.82);
+  padding:8px 13px;
+  font-size:11px;
+  box-shadow:0 6px 18px rgba(74,23,23,.18);
+}
+
 .event-number {
   position:absolute;
   top:14px;

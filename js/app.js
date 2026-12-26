@@ -321,10 +321,16 @@
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
   $$("[data-calendar]").forEach(button => button.addEventListener("click", () => {
-    const kind = button.dataset.calendar === 'celebrations' ? 'celebrations' : 'ceremony';
+    const kind = ['celebrations', 'reception'].includes(button.dataset.calendar)
+      ? button.dataset.calendar
+      : 'ceremony';
     const filename = `${config.partner1}-and-${config.partner2}-${kind}.ics`;
     downloadFile(utils.makeCalendar(config, kind), filename, "text/calendar;charset=utf-8");
-    toast(kind === 'ceremony' ? `Calendar file downloaded: ${copy.weddingDateLong}, ${copy.weddingTimeZone}.` : 'The celebration dates are ready to add to your calendar.');
+    toast(kind === 'ceremony'
+      ? `Calendar file downloaded: ${copy.weddingDateLong}, ${copy.weddingTimeZone}.`
+      : kind === 'reception'
+        ? 'Calendar file downloaded: Reception, 3 February 2027 at 7:30 PM IST.'
+        : 'The celebration dates are ready to add to your calendar.');
   }));
 
   $$("[data-filter]").forEach(button => button.addEventListener("click", () => {
